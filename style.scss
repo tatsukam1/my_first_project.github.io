@@ -1,0 +1,1469 @@
+// 1. ПЕРЕМЕННЫЕ
+$font-main: 'Poppins', sans-serif;
+$font-logo: 'Rubik', sans-serif;
+$color-nav: #9A7D73;
+$color-accent: #6A483C;
+$color-white: #FFFFFF;
+$color-bg: #F8F3EB; 
+$color-title: #000000;
+$color-subtitle: #9b9b9b;
+$color-desc: #848484;
+$color-text-muted: #a1a1a1; 
+$color-text-dark: #6a6a6a;
+
+// 2. МИКСИНЫ
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// 3. НАСЛЕДОВАНИЕ (@extend)
+%text-base {
+  font-family: $font-main;
+  font-size: 1rem; // 16px
+  text-decoration: none;
+}
+
+// 4. БАЗОВЫЕ НАСТРОЙКИ (Обнуление)
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: $font-main;
+}
+
+ul {
+  list-style: none;
+}
+
+// 5. БЛОКИ (БЭМ)
+.header {
+  position: relative;
+  z-index: 50;
+  height: 6.875rem; // 110px / 16
+  width: 100%;
+  
+&__container {
+    max-width: 84.375rem; // 1350px (ширина контента по макету)
+    margin: 0 auto; // Центрируем контейнер
+    padding: 0 1rem; // Безопасные отступы по краям для меньших экранов
+    height: 100%;
+    
+    // Оставляем Grid, он идеально держит логотип по центру
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+
+  &__nav {
+    justify-self: start; // Прижимаем меню влево
+  }
+
+  &__list {
+    display: flex;
+    gap: 2.125rem; // 34px
+  }
+
+  &__link {
+    @extend %text-base;
+    color: $color-nav;
+    font-weight: 500; // Medium
+    transition: color 0.3s ease;
+
+    &:hover,
+    &--active {
+      color: $color-accent;
+      font-weight: 600; // SemiBold
+    }
+  }
+
+  &__logo {
+    @extend %text-base;
+    justify-self: center; 
+    
+    // Новые стили для логотипа
+    font-family: $font-logo; // Применяем Rubik
+    font-size: 1.875rem;     // 30px
+    font-weight: 600;        // SemiBold
+    color: $color-accent;
+  }
+
+  &__action {
+    justify-self: end; // Прижимаем кнопку вправо
+  }
+
+  &__burger {
+    display: none; // Прячем на больших экранах
+    flex-direction: column;
+    justify-content: space-between;
+    width: 1.875rem; // 30px
+    height: 1.125rem; // 18px
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 10;
+
+    // Три полоски бургера
+    span {
+      width: 100%;
+      height: 2px;
+      background-color: $color-accent; // Цвет полосок (наш коричневый)
+      border-radius: 2px;
+    }
+  }
+
+  // === АДАПТИВ ШАПКИ ДЛЯ ПЛАНШЕТОВ И ТЕЛЕФОНОВ ===
+  @media (max-width: 64rem) {
+    &__nav {
+      position: absolute;
+      top: 100%; // Выпадает ровно под шапкой
+      left: -100%; // Изначально спрятано за левым краем экрана
+      width: 100%;
+      background-color: #FFFFFF; // Белый фон (или $color-bg)
+      padding: 2rem 0;
+      transition: left 0.4s ease; // Плавная анимация выезда
+      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.05); // Легкая тень снизу
+
+      &--active {
+        left: 0; 
+      }
+    }
+
+    &__list {
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    &__burger {
+      display: flex; // Показываем гамбургер
+      justify-self: start; // Прижимаем его к левому краю
+    }
+
+    &__logo {
+      font-size: 1.5rem; // 24px (чуть уменьшаем логотип для мобилок)
+    }
+
+    &__action {
+      // Чуть уменьшаем кнопку, чтобы она не занимала пол-экрана на iPhone
+      .btn {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.875rem; // 14px
+      }
+    }
+  }
+}
+
+// === ГЛОБАЛЬНЫЕ СТИЛИ КНОПОК ===
+.btn {
+  display: inline-block;
+  font-family: $font-main; // Poppins
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 0; // Кнопки квадратные
+  transition: background-color 0.3s ease, color 0.3s ease;
+  
+  // Убираем дефолтные стили браузера
+  border: none;
+  background: transparent;
+
+  // --- ВОТ ЗДЕСЬ ИСПРАВЛЕНИЕ ---
+  // Убираем ту самую странную обводку при клике/фокусе
+  &:focus {
+    outline: none; 
+  }
+  // --- КОНЕЦ ИСПРАВЛЕНИЯ ---
+
+  // Кнопка основного цвета (коричневая)
+  &--primary {
+    @extend %text-base;
+    background-color: $color-accent; // #6a483c
+    color: #FFFFFF;
+    font-weight: 500;
+    padding: 0.8rem 1.6rem; // Базовые отступы
+
+    &:hover {
+      background-color: lighten($color-accent, 10%); // При наведении чуть светлеет
+    }
+  }
+}
+
+.hero {
+  // Задаем цвет и поверх него натягиваем твой PNG файл с узорами
+  background-color: $color-bg;
+  // Замени 'patterns-bg.png' на точное имя твоего файла
+  background-image: url('../img/patterns-bg.png'); 
+  background-position: center; // Центрируем фон
+  background-size: cover; // Растягиваем так, чтобы фон покрыл весь блок без пустот
+  background-repeat: no-repeat; // Чтобы узоры не дублировались
+  
+  height: 57rem; // 912px по макету
+  position: relative;
+  overflow: hidden;
+
+  &__container {
+    max-width: 84.375rem; 
+    margin: 0 auto;
+    padding: 0 1rem;
+    height: 100%; // Растягиваем контейнер на всю высоту блока
+    
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 36rem;
+  }
+
+  &__subtitle {
+    @extend %text-base;
+    color: $color-subtitle;
+    margin-bottom: 1.25rem;
+  }
+
+  &__title {
+    font-family: $font-logo; // Наш шрифт Rubik
+    font-size: 3.125rem;
+    font-weight: 600;
+    color: $color-title;
+    line-height: 1.2;
+    margin-bottom: 1.875rem;
+  }
+
+  &__description {
+    @extend %text-base;
+    color: $color-desc;
+    line-height: 1.6;
+    margin-bottom: 3rem;
+  }
+
+  &__image-wrapper {
+    height: 100%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end; // ВАЖНО: Прижимает содержимое колонки к самому низу
+  }
+
+  &__image {
+    max-width: 100%; 
+    max-height: 100%; // Не дает картинке вылезти за 912px по высоте
+    object-fit: contain; 
+    object-position: bottom; // Дополнительная страховка: ровняет саму картинку по нижнему краю
+  }
+
+// === АДАПТИВ ПОД МОБИЛЬНЫЕ УСТРОЙСТВА (iPhone 12 и планшеты) ===
+  @media (max-width: 48rem) { // 768px (планшеты и телефоны)
+    height: auto; // Отменяем жесткую высоту в 912px, чтобы блок тянулся по контенту
+    padding-top: 3rem; // Добавляем отступ сверху, чтобы текст не прилипал к шапке
+    background-position: top center; // Поднимаем фоновый узор повыше
+
+    &__container {
+      grid-template-columns: 1fr; // Переключаемся на 1 колонку!
+      gap: 3rem; // Отступ между текстом и картинкой
+    }
+
+    &__content {
+      align-items: left; // Центрируем текст по горизонтали
+      text-align: left;
+      max-width: 100%; // Снимаем ограничение ширины
+    }
+
+    &__title {
+      font-size: 2.5rem; // Уменьшаем заголовок, чтобы влез на экран iPhone 12
+      margin-bottom: 1rem;
+    }
+
+    &__description {
+      margin-bottom: 2rem; // Немного уменьшаем отступ до кнопки
+    }
+
+    &__image-wrapper {
+      justify-content: center; // Девушку ставим по центру
+      align-items: flex-end; // Прижимаем к низу
+    }
+
+    &__image {
+      max-height: 25rem; // Ограничиваем высоту девушки на мобилке (около 400px), чтобы не занимала 3 экрана
+    }
+  }  
+}
+
+// === СЕКЦИЯ ABOUT ===
+.about {
+  padding: 6rem 0; // Отступы сверху и снизу всей секции (около 96px)
+  overflow: hidden;
+
+  &__container {
+    max-width: 84.375rem; // Наш стандартный контейнер 1350px
+    margin: 0 auto;
+    padding: 0 1rem;
+    
+    display: grid;
+    grid-template-columns: 1fr 1fr; // Две одинаковые колонки
+    gap: 4rem; // Расстояние между картинками и текстом
+    align-items: center; // Центрируем по вертикали
+  }
+
+  // --- ЛЕВАЯ ЧАСТЬ (КАРТИНКИ) ---
+  &__images {
+    position: relative;
+    padding-top: 2rem;
+    padding-right: 2rem; // Оставляем место для выпирающей рамки
+  }
+
+  &__main-img-wrapper {
+    position: relative;
+    width: 85%; // Уменьшаем ширину, чтобы влезло второе фото
+    margin-left: auto; // Прижимаем главное фото вправо
+
+    // Та самая декоративная коричневая рамка
+    &::before {
+      content: '';
+      position: absolute;
+      top: -2rem; // Смещение вверх
+      right: -2rem; // Смещение вправо
+      width: 100%;
+      height: 100%;
+      border: 2px solid $color-accent; // Цвет берем из переменной
+      z-index: 0;
+    }
+  }
+
+  &__img-main {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    display: block; // Убираем отступы под картинкой
+  }
+
+  &__img-secondary {
+    position: absolute;
+    bottom: -3rem; // Опускаем вниз
+    left: 0; // Прижимаем влево
+    width: 55%; // Размер второй картинки относительно родителя
+    z-index: 2; // Кладем поверх главной картинки
+    border: 0.5rem solid #FFFFFF; // Создаем белую рамку (отступ) как на макете
+  }
+
+  // --- ПРАВАЯ ЧАСТЬ (ТЕКСТ) ---
+  &__subtitle {
+    @extend %text-base;
+    color: $color-text-dark;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  &__title {
+    font-family: $font-logo;
+    font-size: 2.625rem; // 42px / 16
+    font-weight: 600;
+    color: $color-title;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+
+  &__description {
+    @extend %text-base;
+    color: $color-text-muted;
+    line-height: 1.6;
+    margin-bottom: 2.5rem;
+  }
+
+  &__features {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  // === АДАПТИВ ДЛЯ ABOUT ===
+  @media (max-width: 64rem) { // Планшеты и телефоны (вкл. iPhone 12)
+    padding: 4rem 0;
+
+    &__container {
+      grid-template-columns: 1fr; // Перестраиваем в одну колонку
+      gap: 5rem; // Увеличиваем отступ между картинками и текстом
+    }
+
+    &__images {
+      max-width: 32rem; // Ограничиваем ширину картинок на мобилках
+      margin: 0 auto; // Центрируем весь блок с картинками
+    }
+
+    &__title {
+      font-size: 2rem; // Уменьшаем заголовок под телефон
+    }
+  }
+}
+
+// === БЛОК ПРЕИМУЩЕСТВА (Иконка + Текст) ===
+// Делаем независимым блоком (БЭМ), вдруг понадобится где-то еще
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+
+  &__icon {
+    width: 2.5rem; // Около 40px
+    height: auto;
+    flex-shrink: 0; // Запрещаем иконке сплющиваться
+  }
+
+  &__title {
+    font-family: $font-main;
+    font-size: 1.25rem; // 20px
+    font-weight: 600;
+    color: $color-title;
+    margin-bottom: 0.5rem;
+  }
+
+  &__description {
+    @extend %text-base;
+    color: $color-text-muted;
+    line-height: 1.5;
+  }
+}
+
+// === СЕКЦИЯ SERVICES (Special Treatments) ===
+.services {
+  background-color: $color-bg; // Тот же бежевый цвет, что и на главном экране
+  padding: 8rem 0; // Большие отступы сверху и снизу
+
+  &__container {
+    max-width: 84.375rem; // 1350px
+    margin: 0 auto;
+    padding: 0 1rem;
+    
+    // Делаем сетку из 3 одинаковых колонок
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem; // Расстояние между колонками (около 40px)
+  }
+
+  // --- 1 КОЛОНКА: ТЕКСТ ---
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center; // Центрируем текст по вертикали
+  }
+
+  &__subtitle {
+    @extend %text-base;
+    color: $color-text-dark;
+    margin-bottom: 0.5rem;
+  }
+
+  &__title {
+    font-family: $font-logo;
+    font-size: 2.625rem; // 42px
+    font-weight: 600;
+    color: $color-title;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+
+  &__description {
+    @extend %text-base;
+    color: $color-text-muted;
+    line-height: 1.6;
+    margin-bottom: 2.5rem;
+  }
+
+  // --- 2 И 3 КОЛОНКИ: КАРТИНКИ С КАРТОЧКАМИ ---
+  &__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center; // Центрируем карточку под картинкой
+
+    // Опускаем центральную колонку ниже, как на макете (133px ~ 8rem)
+    &--down {
+      margin-top: 8rem; 
+    }
+  }
+
+  &__image-wrapper {
+    width: 100%;
+    // Задаем строгие пропорции картинки, чтобы они были одинаковыми
+    aspect-ratio: 430 / 538; 
+    overflow: hidden;
+  }
+
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; // Картинка заполняет блок без искажений
+  }
+
+  // Белая карточка, наплывающая на фото
+  &__card {
+    background-color: #FFFFFF;
+    width: 88%; // Карточка чуть уже картинки (376px от 430px)
+    padding: 2rem 1.5rem;
+    
+    // Магия наплыва на картинку без position: absolute!
+    position: relative;
+    z-index: 2;
+    margin-top: -5rem; // Тянем карточку вверх, на картинку (около 80px)
+    
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05); // Легкая тень для объема
+  }
+
+  &__card-icon {
+    width: 3.75rem; // Около 60px
+    height: auto;
+    flex-shrink: 0;
+  }
+
+  &__card-title {
+    font-family: $font-main;
+    font-size: 1.25rem; // 20px
+    font-weight: 500; // Poppins Medium
+    color: $color-title;
+    margin-bottom: 0.75rem;
+  }
+
+  &__card-desc {
+    @extend %text-base;
+    color: $color-text-dark;
+    line-height: 1.5;
+  }
+
+
+  // === АДАПТИВ ПОД ПЛАНШЕТЫ И ТЕЛЕФОНЫ ===
+  @media (max-width: 64rem) {
+    padding: 5rem 0;
+
+    &__container {
+      grid-template-columns: 1fr; // Всё выстраивается в 1 колонку
+      gap: 4rem; // Увеличиваем расстояние между блоками
+    }
+
+    &__content {
+      align-items: center; // Текст по центру
+      text-align: center;
+    }
+
+    &__title {
+      font-size: 2rem;
+    }
+
+    &__item {
+      // Отменяем смещение центральной картинки на мобильных!
+      &--down {
+        margin-top: 0; 
+      }
+    }
+
+    &__image-wrapper {
+      max-width: 28rem; // Ограничиваем ширину картинки на телефоне
+    }
+
+    &__card {
+      max-width: 25rem; // Ограничиваем ширину карточки на телефоне
+    }
+  }
+}
+
+// === СЕКЦИЯ PRODUCTS ===
+.products {
+  padding: 6rem 0;
+  background-color: #FFFFFF;
+  text-align: center; // По умолчанию на ПК всё по центру
+
+  &__container {
+    max-width: 84.375rem; // 1350px
+    margin: 0 auto;
+    padding: 0 1rem;
+    
+    // На ПК оставляем относительное позиционирование, чтобы вынести стрелки за края
+    position: relative; 
+  }
+
+  &__header {
+    margin-bottom: 3.5rem;
+  }
+
+  // --- Переменные шрифтов из прошлых блоков ---
+  &__subtitle {
+    @extend %text-base;
+    color: $color-text-dark;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  &__title {
+    font-family: $font-logo;
+    font-size: 2.625rem;
+    font-weight: 600;
+    color: $color-title;
+  }
+
+  &__carousel-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  &__track {
+    display: flex;
+    gap: 1.875rem;
+    width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+
+  // === ОБНОВЛЕННЫЕ СТИЛИ СТРЕЛОК ===
+  &__arrow {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 1rem;
+    z-index: 10;
+    transition: opacity 0.3s ease;
+    
+    // ВАЖНО: Убираем absolute позиционирование по умолчанию (оно мешает на мобилке)
+    position: static; 
+    transform: none;
+
+    &:hover { opacity: 0.6; }
+
+    img { width: 1.2rem; height: auto; display: block;}
+  }
+  
+  // Создаем фейковый блок для стрелок на ПК, чтобы вынести их за край контейнера
+  &__carousel-wrapper {
+    // На ПК стрелки позиционируются абсолютно внутри wrapper'а
+    .products__arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      
+      &--prev { left: -4rem; }
+      &--next { right: -4rem; }
+    }
+  }
+
+
+// === АДАПТИВ PRODUCTS (Для экранов меньше 1350px) ===
+  @media (max-width: 84.375rem) { 
+    padding: 4rem 0;
+
+    &__container {
+      display: grid;
+      grid-template-columns: 1fr auto auto; 
+      grid-template-areas:
+        "header prev next"
+        "track track track";
+      align-items: center; 
+      row-gap: 2.5rem; 
+    }
+
+    &__header {
+      grid-area: header;
+      text-align: left; 
+      margin-bottom: 0;
+    }
+
+    &__carousel-wrapper {
+      display: contents; 
+      
+      // ИСПРАВЛЕНИЕ ЗДЕСЬ: Мы вложили стрелки внутрь wrapper'а, 
+      // чтобы перебить стили компьютера!
+      .products__arrow {
+        position: static; 
+        transform: none;
+        display: flex; 
+        padding: 0.5rem 0.5rem; // Чуть уменьшили отступы
+        
+        &--prev {
+          grid-area: prev;
+        }
+        &--next {
+          grid-area: next;
+        }
+      }
+    }
+
+    &__track {
+      grid-area: track;
+    }
+  }
+
+  // === Дополнительная подгонка для телефонов (iPhone 12) ===
+  @media (max-width: 48rem) {
+    &__title {
+      font-size: 2rem; 
+    }
+    
+    &__carousel-wrapper {
+      .products__arrow img { 
+        width: 1rem; 
+      }
+    }
+  }
+}
+
+// === КАРТОЧКА ТОВАРА (Независимый БЭМ-блок) ===
+.product-card {
+  scroll-snap-align: start; 
+  flex: 0 0 calc(25% - 1.4rem); 
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  &__image-wrapper {
+    width: 100%;
+    aspect-ratio: 315 / 401; 
+    background-color: #f8f3eb; 
+    margin-bottom: 1.5rem;
+  }
+
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__title {
+    font-family: $font-logo;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: $color-title;
+    margin-bottom: 0.5rem;
+    text-align: center; 
+    width: 100%; 
+  }
+
+  &__pricing {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: center; 
+    width: 100%;
+  }
+  
+  // --- ВОТ ЗДЕСЬ ИСПРАВЛЕНИЕ ---
+  // Возвращаем класс самой цены
+  &__price {
+    font-family: $font-main;
+    font-size: 1rem;
+    color: $color-text-muted;
+
+    // Стили для старой перечеркнутой цены лежат ВНУТРИ __price
+    &--old {
+      text-decoration: line-through;
+      font-size: 0.875rem; 
+      opacity: 0.7;
+    }
+  }
+  // --- КОНЕЦ ИСПРАВЛЕНИЯ ---
+
+  // Адаптив карточки
+  @media (max-width: 64rem) { 
+    flex: 0 0 calc(50% - 0.5rem); 
+  }
+
+  @media (max-width: 48rem) { 
+    flex: 0 0 85%; 
+  }
+}
+
+// === СЕКЦИЯ BODY CARE ===
+.bodycare {
+  background-color: #F7F2EC; 
+  padding: 6rem 0; // Отступы сверху и снизу (около 96px)
+  overflow: hidden;
+
+  &__container {
+    max-width: 84.375rem; // 1350px
+    margin: 0 auto;
+    padding: 0 1rem;
+    
+    display: grid;
+    grid-template-columns: 1fr 1fr; // Две одинаковые колонки
+    align-items: center; // Центрируем колонки по вертикали
+    gap: 4rem;
+  }
+
+  // --- ЛЕВАЯ КОЛОНКА (ТЕКСТ) ---
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  &__subtitle {
+    @extend %text-base;
+    color: $color-text-dark;
+    margin-bottom: 0.5rem;
+  }
+
+  &__title {
+    font-family: $font-logo; // Rubik
+    font-size: 2.625rem; // 42px
+    font-weight: 600;
+    color: $color-title;
+    margin-bottom: 3rem; // Большой отступ до списка
+  }
+
+  &__features {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem; // Расстояние между пунктами списка (около 40px)
+  }
+
+  // --- ПРАВАЯ КОЛОНКА (КАРТИНКА) ---
+  &__image-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  &__image {
+    max-width: 100%; // Картинка не вылезет за пределы колонки
+    height: auto;
+    object-fit: contain;
+  }
+
+  // === АДАПТИВ ПОД ПЛАНШЕТЫ И ТЕЛЕФОНЫ ===
+  @media (max-width: 64rem) {
+    padding: 4rem 0;
+
+    &__container {
+      grid-template-columns: 1fr; // Перестраиваем в одну колонку
+      gap: 4rem; // Увеличиваем расстояние между текстом и картинкой
+    }
+
+    &__content {
+      // Чтобы на мобильных текст не прилипал к краям, можно центрировать заголовок
+      align-items: center;
+      text-align: center;
+    }
+
+    &__features {
+      // Выравниваем сам список по левому краю даже при центрированном заголовке
+      text-align: left; 
+    }
+
+    &__title {
+      font-size: 2.25rem; 
+    }
+  }
+}
+
+// === БЛОК ПРЕИМУЩЕСТВА (Иконка + Текст) ===
+.feature-item {
+  display: flex;
+  align-items: flex-start; // Прижимаем иконку и текст к верхнему краю
+  gap: 1.5rem; // Отступ от иконки до текста (около 24px)
+
+  &__icon {
+    width: 3.5rem; // Иконка около 56px шириной
+    height: auto;
+    flex-shrink: 0; // Запрещаем иконке сплющиваться, если текста очень много
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__title {
+    font-family: $font-logo; // Rubik
+    font-size: 1.25rem; // 20px
+    font-weight: 500;
+    color: $color-title;
+    margin-bottom: 0.5rem;
+  }
+
+  &__description {
+    @extend %text-base;
+    color: $color-text-muted; // #a1a1a1
+    line-height: 1.6;
+  }
+}
+
+// === СЕКЦИЯ VIDEO PLAY ===
+.video-block {
+  position: relative;
+  width: 100%;
+  height: 41rem; // Высота блока на ПК (656px)
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  margin-bottom: 2rem; // Небольшой отступ снизу
+
+  // --- Фоновое видео ---
+  &__bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; // Видео идеально заполнит блок без искажений
+    z-index: 1;
+  }
+
+  // --- Кнопка Play/Pause (Внешнее тонкое кольцо) ---
+  &__btn {
+    position: relative;
+    z-index: 2;
+    width: 6.375rem; // ~102px
+    height: 6.375rem;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.6); // Полупрозрачная белая рамка
+    background: transparent;
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+
+    // Эффект при наведении
+    &:hover {
+      transform: scale(1.05); // Легкое увеличение
+      border-color: #FFFFFF; // Рамка становится ярче
+    }
+
+    // Внутренний коричневый круг (через псевдоэлемент)
+    &::before {
+      content: '';
+      position: absolute;
+      width: 4.4375rem; // ~71px
+      height: 4.4375rem;
+      background-color: $color-accent; // Коричневый цвет из твоих переменных
+      border-radius: 50%;
+      z-index: -1;
+    }
+  }
+
+  // --- Иконка: Состояние по умолчанию (Треугольник PLAY) ---
+  &__icon {
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0.6rem 0 0.6rem 0.9rem; // Пропорции треугольника
+    border-color: transparent transparent transparent #d9d9d9;
+    margin-left: 0.3rem; // Центрируем треугольник визуально
+    background: transparent;
+    transition: all 0.2s ease; // Плавная смена иконки
+  }
+
+  // --- Иконка: Состояние при проигрывании (Две полоски PAUSE) ---
+  // Этот стиль сработает, когда JS добавит класс --playing на кнопку
+  &__btn--playing &__icon {
+    width: 0.8rem; // Общая ширина паузы
+    height: 1rem;
+    border-style: solid;
+    // Делаем толстые левую и правую рамки (это и будут наши две полоски)
+    border-width: 0 0.25rem 0 0.25rem; 
+    border-color: #d9d9d9; 
+    margin-left: 0; // Отменяем сдвиг, так как пауза симметрична
+  }
+
+  // === АДАПТИВ ПОД МОБИЛЬНЫЕ (iPhone 12) ===
+  @media (max-width: 48rem) {
+    height: 25rem; // Уменьшаем высоту всего блока для телефонов (около 400px)
+
+    &__btn {
+      // Пропорционально уменьшаем саму кнопку
+      width: 4.5rem;
+      height: 4.5rem;
+
+      // Уменьшаем внутренний круг
+      &::before {
+        width: 3rem;
+        height: 3rem;
+      }
+    }
+  }
+}
+
+// === СЕКЦИЯ CONTACT ===
+.contact {
+  background-color: $color-bg; // Твой бежевый #f8f3eb
+  display: grid;
+  grid-template-columns: 1fr 1fr; // Экран пополам 50/50
+  min-height: 36.5rem; // 584px по макету
+  
+  &__image-wrapper {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; // Картинка идеально заполнит свою половину
+  }
+  
+  &__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem; // Внутренние отступы
+  }
+
+  &__text-block {
+    max-width: 31rem; // Ограничиваем ширину текста и формы (~490px)
+    width: 100%;
+    margin: 0 auto; // Центрируем блок внутри правой половины
+  }
+
+  &__subtitle {
+    @extend %text-base;
+    color: $color-text-dark;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  &__title {
+    font-family: $font-logo;
+    font-size: 2.625rem; // 42px
+    font-weight: 600;
+    color: $color-title;
+    margin-bottom: 3rem;
+  }
+
+  // === АДАПТИВ ===
+  @media (max-width: 64rem) { // Планшеты и телефоны
+    grid-template-columns: 1fr; // Перестраиваем блоки один под другим
+    
+    &__image-wrapper {
+      height: 25rem; // Фиксируем высоту картинки на мобилках
+    }
+    
+    &__content {
+      padding: 4rem 1rem;
+      align-items: center;
+    }
+  }
+}
+
+// === БЛОК ФОРМЫ (Независимый БЭМ-компонент) ===
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem; // Отступы между рядами
+  width: 100%;
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr; // Два поля в ряд (Имя и Фамилия)
+    gap: 1.875rem; // ~30px
+  }
+
+  &__group {
+    width: 100%;
+  }
+
+  &__input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #c5c5c5; // Та самая линия
+    padding: 0.5rem 0;
+    font-family: $font-main; // Poppins
+    font-size: 1rem;
+    color: $color-title; // Цвет вводимого текста
+    transition: border-color 0.3s ease;
+
+    // Стилизуем подсказку (placeholder)
+    &::placeholder {
+      color: #848484;
+    }
+
+    // Эффект при клике на поле (фокус)
+    &:focus {
+      outline: none;
+      border-bottom-color: $color-accent; // Линия становится коричневой
+    }
+    
+    // Специфичные стили для текстовой области (Message)
+    &--textarea {
+      resize: vertical; // Разрешаем растягивать только по вертикали
+      min-height: 5.25rem; // ~84px из макета
+    }
+  }
+
+  &__submit {
+    align-self: flex-start; // Кнопка не растягивается на всю ширину
+    margin-top: 1rem;
+  }
+
+  // Адаптив самой формы для iPhone 12
+  @media (max-width: 48rem) {
+    &__row {
+      grid-template-columns: 1fr; // Имя и Фамилия встают друг под другом
+      gap: 2rem;
+    }
+  }
+}
+
+// === СЕКЦИЯ БЛОГА ===
+.blog {
+  padding: 6rem 0;
+  background-color: #FFFFFF;
+
+  &__container {
+    max-width: 84.375rem; // 1350px
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+
+  &__header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  &__subtitle {
+    @extend %text-base;
+    color: $color-text-dark;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  &__title {
+    font-family: $font-logo;
+    font-size: 2.625rem; // 42px
+    font-weight: 600;
+    color: $color-title;
+  }
+
+  &__grid {
+    display: grid;
+    // Левая колонка чуть меньше правой, чтобы соответствовать макету
+    grid-template-columns: 1fr 1.25fr; 
+    gap: 3rem;
+    align-items: start;
+  }
+
+  &__sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem; // Отступ между боковыми постами
+  }
+
+  // Адаптив сетки блога
+  @media (max-width: 64rem) { // Планшеты
+    &__grid {
+      grid-template-columns: 1fr; // Выстраиваем колонки друг под другом
+    }
+  }
+}
+
+// === КАРТОЧКА БЛОГА (Независимый БЭМ-компонент) ===
+.blog-card {
+  display: flex;
+  
+  &__image-wrapper {
+    width: 100%;
+    background-color: #f8f3eb;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  // Легкий зум картинки при наведении
+  &:hover &__image {
+    transform: scale(1.05);
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  &__date {
+    @extend %text-base;
+    color: $color-text-dark;
+    margin-bottom: 0.5rem;
+  }
+
+  &__title {
+    font-family: $font-logo;
+    font-size: 1.375rem; // 22px
+    font-weight: 500;
+    color: $color-title;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+
+  &__excerpt {
+    @extend %text-base;
+    color: $color-text-muted;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  &__btn {
+    margin-top: auto; 
+  }
+
+  // --- ПК ВЕРСИЯ: Главный пост (Слева) ---
+  &--featured {
+    flex-direction: column; 
+    gap: 1.5rem;
+
+    .blog-card__image-wrapper {
+      aspect-ratio: 575 / 523; // Идеальные пропорции из макета для ПК
+    }
+  }
+
+  // --- ПК ВЕРСИЯ: Боковой пост (Справа) ---
+  &--side {
+    display: grid;
+    grid-template-columns: 18.75rem 1fr; // 300px ширина картинки
+    gap: 2rem;
+    align-items: center;
+
+    .blog-card__image-wrapper {
+      aspect-ratio: 1 / 1; // Квадрат для ПК
+    }
+  }
+
+  // === УНИФИКАЦИЯ ВСЕХ КАРТОЧЕК ДЛЯ ПЛАНШЕТОВ И ТЕЛЕФОНОВ ===
+  @media (max-width: 64rem) {
+    // Принудительно сбрасываем стили для обеих вариаций карточек
+    &--featured,
+    &--side {
+      display: flex; // Отменяем Grid у боковых постов
+      flex-direction: column; // Выстраиваем картинку над текстом
+      gap: 1.5rem;
+      
+      .blog-card__image-wrapper {
+        aspect-ratio: 16 / 9; // Все картинки становятся одинаковыми
+        width: 100%;
+      }
+    }
+  }
+}
+
+// === СЕКЦИЯ GALLERY ===
+.gallery {
+  background-color: $color-bg; // Бежевый фон #f8f3eb
+  padding: 3.75rem 0; // Внутренний отступ фона (60px)
+  margin: 7.5rem 0; // Внешний отступ от других блоков (120px)
+  overflow: hidden;
+
+  &__container {
+    max-width: 100%; // Галерея может тянуться на всю ширину
+    margin: 0 auto;
+  }
+
+  &__track {
+    display: flex;
+    justify-content: center; // Выстраиваем картинки по центру
+    gap: 2rem; // Расстояние между фото
+    padding: 0 1rem;
+  }
+
+  &__item {
+    flex: 0 0 19.3rem; // Фиксированная ширина на ПК (~309px)
+    aspect-ratio: 309 / 360; // Идеальные пропорции из макета
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+
+    // Тот самый эффект затемнения из Figma
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0; // Растягиваем на весь блок
+      background-color: rgba(0, 0, 0, 0.15); // Слегка затемняем
+      transition: background-color 0.4s ease;
+    }
+
+    // Осветляем при наведении
+    &:hover::after {
+      background-color: rgba(0, 0, 0, 0); 
+    }
+  }
+
+  &__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  // Легкий зум самой картинки при наведении
+  &__item:hover &__image {
+    transform: scale(1.05);
+  }
+
+  // === АДАПТИВ ПОД ПЛАНШЕТЫ И ТЕЛЕФОНЫ ===
+  @media (max-width: 64rem) { // Планшеты (переходим на 3 колонки)
+    margin: 5rem 0; // Чуть уменьшаем отступы на мобильных
+
+    &__track {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    &__item {
+      flex: none; // Отключаем Flex-ширину
+      width: 100%; // Картинка занимает всю ячейку Grid
+    }
+  }
+
+  @media (max-width: 48rem) { // Телефоны (iPhone 12)
+    &__track {
+      grid-template-columns: repeat(2, 1fr); // 2 колонки, как ты и просил
+      gap: 1rem;
+    }
+
+    // Пятая картинка занимает всю ширину внизу
+    &__item:nth-child(5) {
+      grid-column: 1 / -1; // Растягиваем на обе колонки
+      aspect-ratio: 2 / 1; // Делаем её широкой и красивой
+    }
+  }
+
+  // === ДЛЯ СМАРТФОНОВ (Меньше 600px) ===
+  @media (max-width: 30rem) {
+    &__track {
+      grid-template-columns: 1fr; // Выстраиваем всё строго в 1 колонку
+    }
+
+    // Делаем абсолютно все картинки (включая пятую) ровными квадратами
+    &__item,
+    &__item:nth-child(5) {
+      aspect-ratio: 1 / 1; 
+    }
+  }
+}
+
+// === СЕКЦИЯ FOOTER ===
+.footer {
+  background-color: #FFFFFF;
+  border-top: 1px solid #bfbfbf; // Верхняя линия футера
+
+  &__container {
+    max-width: 84.375rem; // 1350px
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+
+  &__top {
+    display: grid;
+    // Делаем первую колонку шире (2 части), а остальные по 1 части
+    grid-template-columns: 2fr 1fr 1.5fr 1.5fr; 
+    gap: 3rem;
+    padding: 5rem 0; // Отступы сверху и снизу до линий
+  }
+
+  &__col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  &__brand {
+    font-family: $font-logo;
+    font-size: 1.875rem; // 30px
+    font-weight: 600;
+    color: $color-accent; // Коричневый #6a483c
+    margin-bottom: 1.5rem;
+    text-decoration: none;
+  }
+
+  &__title {
+    font-family: $font-logo;
+    font-size: 1.5625rem; // 25px
+    font-weight: 500;
+    color: $color-accent;
+    margin-bottom: 1.5rem;
+  }
+
+  &__text {
+    @extend %text-base;
+    color: $color-text-muted; // Серый #6a6a6a
+    line-height: 1.6;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem; // Отступы между ссылками/строками
+  }
+
+  &__link {
+    @extend %text-base;
+    color: $color-text-muted;
+    transition: color 0.3s ease;
+
+    &:hover {
+      color: $color-accent; // Ссылка темнеет при наведении
+    }
+  }
+
+  // --- Нижняя полоса с копирайтом ---
+  &__bottom {
+    border-top: 1px solid #bfbfbf; // Вторая линия
+    padding: 2rem 0;
+    text-align: center;
+  }
+
+  &__copyright {
+    font-family: $font-main;
+    font-size: 1rem; // 16px
+    color: $color-title; // Черный #000000
+    font-weight: 500;
+  }
+
+  // === АДАПТИВ ПОД ПЛАНШЕТЫ И ТЕЛЕФОНЫ ===
+  @media (max-width: 64rem) { // Планшеты
+    &__top {
+      // Перестраиваем в 2 колонки (очень красиво смотрится)
+      grid-template-columns: 1fr 1fr; 
+      gap: 4rem 2rem;
+    }
+  }
+
+  @media (max-width: 48rem) { // Телефоны (iPhone 12)
+    &__top {
+      // Выстраиваем всё в один столбик
+      grid-template-columns: 1fr; 
+      padding: 4rem 0;
+      gap: 3rem;
+    }
+    
+    // Выравниваем копирайт, чтобы на узких экранах он не прилипал к краям
+    &__bottom {
+      padding: 1.5rem 1rem;
+    }
+  }
+}
